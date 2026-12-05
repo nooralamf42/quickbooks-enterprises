@@ -5,6 +5,7 @@
  *  renderers in emailTemplates.ts already take, so callers don't duplicate field mapping. */
 
 import { buildInvoiceUrl } from '@/app/lib/invoiceLink';
+import { SUPPORT_MAILTO } from '@/app/lib/emailTemplates';
 import type {
   PaymentReceiptEmailData,
   PaymentFailedEmailData,
@@ -53,8 +54,10 @@ export function msg91ReceiptPayload(data: PaymentReceiptEmailData): Msg91Templat
       contract_term: data.contractYears ? `${data.contractYears} Year${data.contractYears === 1 ? '' : 's'}` : undefined,
       license_number: data.licenseNumber,
       product_number: data.productNumber,
-      // The "View Invoice" button's PDF download link; the template falls back to mailto when absent.
-      invoice_url: buildInvoiceUrl(data) ?? undefined,
+      // The "View Invoice" button link. Always a string, so the template carries a plain
+      // {{invoice_url}} with no fallback branch; with no signing key the button opens a
+      // mail to billing instead, the same fallback the HTML renderer uses.
+      invoice_url: buildInvoiceUrl(data) ?? SUPPORT_MAILTO,
     },
   };
 }

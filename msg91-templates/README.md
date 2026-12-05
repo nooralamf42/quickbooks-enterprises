@@ -30,8 +30,8 @@ being a condition. Wrap the whole tag instead and keep only a bare `{{var}}` in 
 ## Variables
 
 ### qbe_receipt
-Required: `customer_name`, `to_email`, `company_name`, `order_id`, `invoice_date`, `amount`, `payment_method`
-Optional: `plan`, `due_date`, `num_users`, `contract_term` (e.g. "1 Year", "2 Years"), `license_number`, `product_number`, `invoice_url` (signed link that downloads the invoice PDF; the "View Invoice" button falls back to mailto when absent)
+Required: `customer_name`, `to_email`, `company_name`, `order_id`, `invoice_date`, `amount`, `payment_method`, `invoice_url` (what the "View Invoice" button opens: a signed link that downloads the invoice PDF, or the billing mailto when no signing key is set. The app always sends one, so the button needs no condition)
+Optional: `plan`, `due_date`, `num_users`, `contract_term` (e.g. "1 Year", "2 Years"), `license_number`, `product_number`
 
 ### qbe_reminder and qbe_reminder_payroll (same body)
 Required: `customer_name`, `to_email`, `company_name`, `amount_due`, `payment_method`, `due_date`, `cancellation_date`, `cta_url`
