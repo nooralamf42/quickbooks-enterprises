@@ -32,7 +32,7 @@ Optional: `plan`, `due_date`, `num_users`, `contract_term` (e.g. "1 Year", "2 Ye
 
 ### qbe_reminder and qbe_reminder_payroll (same body)
 Required: `customer_name`, `to_email`, `company_name`, `amount_due`, `payment_method`, `due_date`, `cancellation_date`, `cta_url`
-Optional: `plan_label` (value of the "Plan:" row; billing cycle or plan name), `plan` ("Affected subscriptions"), `num_users`, `contract_term`, `invoice_url` (signed link that downloads the invoice PDF; the secondary "View invoice" button is dropped entirely when absent)
+Optional: `plan_label` (value of the "Plan:" row; billing cycle or plan name), `plan` ("Affected subscriptions"), `num_users`, `contract_term`
 
 ### qbe_refund
 Required: `customer_name`, `to_email`, `company_name`, `refund_number`, `refund_date`, `refund_amount`, `payment_method`
