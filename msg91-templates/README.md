@@ -12,6 +12,9 @@ code box, then Submit For Approval. The template ID is the name (slug) MSG91 sho
 Variable names must match exactly. Values are plain text (Handlebars escapes `& < > " '`), dates are MM/DD/YYYY,
 amounts have no `$` sign (the template adds it) and use two decimals, e.g. `7674.30`.
 Optional variables: leave them out (or empty) and their value disappears; the row's label goes with it.
+A condition must never go inside an HTML attribute either: MSG91's editor URL-encodes attribute
+values on save, so `href="{{#if invoice_url}}..."` comes back as `{{#if%20invoice_url}}` and stops
+being a condition. Wrap the whole tag instead and keep only a bare `{{var}}` in the attribute.
 (The conditions sit inside table cells on purpose: HTML parsers, including MSG91's visual editor, move bare
 `{{#if}}` text out of a table. A missing optional row leaves a small empty gap, about 6px, instead of vanishing.)
 
