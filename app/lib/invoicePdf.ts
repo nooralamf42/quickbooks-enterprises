@@ -1,5 +1,6 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont } from 'pdf-lib';
 import type { InvoiceData } from '@/app/lib/invoiceLink';
+import { QUICKBOOKS_LOGO_PNG_BASE64 } from '@/app/lib/invoiceLogo';
 
 const GREEN = rgb(44 / 255, 160 / 255, 28 / 255);
 const AMBER = rgb(180 / 255, 83 / 255, 9 / 255);
@@ -32,14 +33,17 @@ function wrap(text: string, font: PDFFont, size: number, maxWidth: number): stri
   return lines.length ? lines : [''];
 }
 
-async function loadLogo(): Promise<Uint8Array | null> {
-  try {
-    const base = (process.env.NEXT_PUBLIC_BASE_URL || 'https://www.quickbooks-enterprises.com').replace(/\/$/, '');
-    const res = await fetch(`${base}/quickbooks_logo.png`);
-    return res.ok ? new Uint8Array(await res.arrayBuffer()) : null;
-  } catch {
-    return null;
+/** Decoded once per isolate, not once per PDF — the bytes never change. */
+let logoBytes: Uint8Array | null | undefined;
+function loadLogo(): Uint8Array | null {
+  if (logoBytes === undefined) {
+    try {
+      logoBytes = new Uint8Array(Buffer.from(QUICKBOOKS_LOGO_PNG_BASE64, 'base64'));
+    } catch {
+      logoBytes = null;
+    }
   }
+  return logoBytes;
 }
 
 /** One-page, customer-facing receipt or invoice — styled like the admin's letterhead documents,
@@ -58,10 +62,10 @@ export async function renderInvoicePdf(data: InvoiceData): Promise<Uint8Array> {
 
   // --- Letterhead ---
   let drewLogo = false;
-  const logoBytes = await loadLogo();
-  if (logoBytes) {
+  const mark = loadLogo();
+  if (mark) {
     try {
-      const logo = await pdf.embedPng(logoBytes);
+      const logo = await pdf.embedPng(mark);
       const logoW = 130;
       page.drawImage(logo, { x: left, y: height - 70, width: logoW, height: logoW * (logo.height / logo.width) });
       drewLogo = true;
