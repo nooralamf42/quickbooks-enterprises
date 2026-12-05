@@ -28,7 +28,7 @@ Optional variables: leave them out (or empty) and their value disappears; the ro
 
 ### qbe_receipt
 Required: `customer_name`, `to_email`, `company_name`, `order_id`, `invoice_date`, `amount`, `payment_method`
-Optional: `plan`, `due_date`, `num_users`, `contract_term` (e.g. "1 Year", "2 Years"), `license_number`, `product_number`, `receipt_url` (signed link that downloads the receipt PDF; the "View receipt" button falls back to mailto when absent)
+Optional: `plan`, `due_date`, `num_users`, `contract_term` (e.g. "1 Year", "2 Years"), `license_number`, `product_number`, `invoice_url` (signed link that downloads the invoice PDF; the "View Invoice" button falls back to mailto when absent)
 
 ### qbe_reminder and qbe_reminder_payroll (same body)
 Required: `customer_name`, `to_email`, `company_name`, `amount_due`, `payment_method`, `due_date`, `cancellation_date`, `cta_url`

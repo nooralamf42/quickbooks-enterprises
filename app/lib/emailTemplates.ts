@@ -266,8 +266,9 @@ export function renderPaymentReceiptEmailHtml(data: PaymentReceiptEmailData): st
   const dueDateStr = dueDate
     ? dueDate.toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: 'numeric' })
     : '';
-  // "View receipt" downloads this receipt as a PDF; falls back to mailing support if signing isn't configured.
-  const receiptUrl = buildInvoiceUrl({ ...data, kind: 'receipt' }) || SUPPORT_MAILTO;
+  // "View Invoice" downloads this payment's invoice as a PDF; falls back to mailing support if
+  // signing isn't configured.
+  const invoiceUrl = buildInvoiceUrl(data) || SUPPORT_MAILTO;
 
   return wrapEmailDocument('Payment success', `
 <div style="margin:0;padding:0;font-family:Avenir,Arial,sans-serif;background-color:#f4f5f8">
@@ -319,8 +320,8 @@ export function renderPaymentReceiptEmailHtml(data: PaymentReceiptEmailData): st
                             <table cellspacing="0" cellpadding="0" border="0" align="center">
                               <tr>
                                 <td align="center" style="padding:12px 20px;background-color:${BRAND_NAVY};border-radius:4px">
-                                  <a href="${receiptUrl}" style="color:#ffffff;text-decoration:none;font-size:16px;line-height:24px;font-weight:600;font-family:Avenir,Arial,sans-serif" target="_blank">
-                                    View receipt
+                                  <a href="${invoiceUrl}" style="color:#ffffff;text-decoration:none;font-size:16px;line-height:24px;font-weight:600;font-family:Avenir,Arial,sans-serif" target="_blank">
+                                    View Invoice
                                   </a>
                                 </td>
                               </tr>

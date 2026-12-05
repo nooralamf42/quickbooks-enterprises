@@ -1,9 +1,7 @@
 import crypto from 'crypto';
 
 /**
- * Signed, self-contained document links for the receipt email's "View receipt" button and the
- * payment reminder's "View invoice" button. Both render through the same route and PDF generator;
- * `kind` is what decides whether the reader gets a paid receipt or an unpaid invoice.
+ * Signed, self-contained invoice links for the payment success email's "View Invoice" button.
  *
  * Receipts go out from several places (an order record, the manual Send Email tab, bulk uploads) and
  * many of them have no database row behind them, so the link carries the invoice fields itself
@@ -12,17 +10,11 @@ import crypto from 'crypto';
  */
 
 export interface InvoiceData {
-  /** Which document to render. 'receipt' (the default, so links built before this field existed
-   *  still resolve) proves a completed payment; 'invoice' states what is still owed. */
-  kind?: 'receipt' | 'invoice';
   customerName: string;
   companyName?: string;
   toEmail?: string;
   orderId: string;
-  /** The document's date. On a receipt this is when payment completed; on an invoice, when the
-   *  invoice was issued (reminders have no payment to date, so they pass the send time). */
   paidAt: Date;
-  /** Amount paid on a receipt, amount still due on an invoice. */
   amountUSD: number;
   paymentMethodLabel: string;
   planDetails?: string;
@@ -31,20 +23,12 @@ export interface InvoiceData {
   licenseNumber?: string;
   productNumber?: string;
   dueDate?: Date;
-  /** Invoices only: when the subscription is cancelled if the balance goes unpaid. */
-  cancellationDate?: Date;
-  /** Billing cadence, e.g. "Monthly". Its own row, so `planDetails` is free to name the product —
-   *  on a financial document "Plan: Monthly" tells the reader nothing about what they bought. */
-  billingCycle?: string;
 }
 
 // Short keys keep the URL (and the email's HTML) small.
 interface InvoicePayload {
   n: string; c?: string; e?: string; i: string; d: string; a: number; m: string;
   p?: string; u?: number; y?: number; l?: string; k?: string; x?: string;
-  /** Omitted for receipts, so the common case keeps the shortest possible URL. */
-  t?: 'invoice';
-  g?: string; b?: string;
 }
 
 const b64url = (buf: Buffer) => buf.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -69,9 +53,6 @@ export function buildInvoiceUrl(data: InvoiceData): string | null {
     d: data.paidAt.toISOString(), a: data.amountUSD, m: data.paymentMethodLabel,
     p: data.planDetails, u: data.numUsers, y: data.contractYears,
     l: data.licenseNumber, k: data.productNumber, x: data.dueDate?.toISOString(),
-    t: data.kind === 'invoice' ? 'invoice' : undefined,
-    g: data.cancellationDate?.toISOString(),
-    b: data.billingCycle,
   };
   const payload = b64url(Buffer.from(JSON.stringify(body), 'utf8'));
   const base = (process.env.NEXT_PUBLIC_BASE_URL || 'https://www.quickbooks-enterprises.com').replace(/\/$/, '');
@@ -96,9 +77,6 @@ export function verifyInvoiceToken(token: string): InvoiceData | null {
       paidAt: new Date(body.d), amountUSD: body.a, paymentMethodLabel: body.m,
       planDetails: body.p, numUsers: body.u, contractYears: body.y,
       licenseNumber: body.l, productNumber: body.k, dueDate: body.x ? new Date(body.x) : undefined,
-      kind: body.t === 'invoice' ? 'invoice' : 'receipt',
-      cancellationDate: body.g ? new Date(body.g) : undefined,
-      billingCycle: body.b,
     };
   } catch {
     return null;

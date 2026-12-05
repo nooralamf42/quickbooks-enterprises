@@ -53,8 +53,8 @@ export function msg91ReceiptPayload(data: PaymentReceiptEmailData): Msg91Templat
       contract_term: data.contractYears ? `${data.contractYears} Year${data.contractYears === 1 ? '' : 's'}` : undefined,
       license_number: data.licenseNumber,
       product_number: data.productNumber,
-      // The "View receipt" button's PDF download link; the template falls back to mailto when absent.
-      receipt_url: buildInvoiceUrl({ ...data, kind: 'receipt' }) ?? undefined,
+      // The "View Invoice" button's PDF download link; the template falls back to mailto when absent.
+      invoice_url: buildInvoiceUrl(data) ?? undefined,
     },
   };
 }
