@@ -3,6 +3,8 @@
 // bordered detail card, and a dark footer. Branding (logo, colors, legal
 // copy) is our own — we render this, we don't proxy Intuit's.
 
+import { buildInvoiceUrl } from '@/app/lib/invoiceLink';
+
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.quickbooks-enterprises.com';
 const BRAND_NAVY = '#00254a';
 const BRAND_GREEN = '#2ca01c';
@@ -264,6 +266,8 @@ export function renderPaymentReceiptEmailHtml(data: PaymentReceiptEmailData): st
   const dueDateStr = dueDate
     ? dueDate.toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: 'numeric' })
     : '';
+  // "View receipt" downloads this receipt as a PDF; falls back to mailing support if signing isn't configured.
+  const receiptUrl = buildInvoiceUrl({ ...data, kind: 'receipt' }) || SUPPORT_MAILTO;
 
   return wrapEmailDocument('Payment success', `
 <div style="margin:0;padding:0;font-family:Avenir,Arial,sans-serif;background-color:#f4f5f8">
@@ -315,8 +319,8 @@ export function renderPaymentReceiptEmailHtml(data: PaymentReceiptEmailData): st
                             <table cellspacing="0" cellpadding="0" border="0" align="center">
                               <tr>
                                 <td align="center" style="padding:12px 20px;background-color:${BRAND_NAVY};border-radius:4px">
-                                  <a href="${SUPPORT_MAILTO}" style="color:#ffffff;text-decoration:none;font-size:16px;line-height:24px;font-weight:600;font-family:Avenir,Arial,sans-serif" target="_blank">
-                                    View invoice
+                                  <a href="${receiptUrl}" style="color:#ffffff;text-decoration:none;font-size:16px;line-height:24px;font-weight:600;font-family:Avenir,Arial,sans-serif" target="_blank">
+                                    View receipt
                                   </a>
                                 </td>
                               </tr>
@@ -660,6 +664,16 @@ export function renderPaymentFailedEmailHtml(data: PaymentFailedEmailData): stri
   const cancellationDateStr = cancellationDate.toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: 'numeric' });
   const dueDateStr = dueDate.toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: 'numeric' });
   const ctaUrl = updateUrl || SUPPORT_MAILTO;
+  // Secondary CTA: downloads what is owed as an invoice PDF, for customers who need a document to
+  // pay against rather than the checkout "Update now" opens. Null when signing isn't configured,
+  // in which case the button is left out entirely rather than pointed at a dead link.
+  const invoiceUrl = buildInvoiceUrl({
+    kind: 'invoice',
+    customerName, companyName, toEmail: data.toEmail, orderId: data.orderId,
+    paidAt: new Date(), amountUSD: amountDueUSD, paymentMethodLabel,
+    planDetails, billingCycle,
+    numUsers, contractYears, dueDate, cancellationDate,
+  });
 
   return wrapEmailDocument('Action needed on your payment', `
 <div style="margin:0;padding:0;font-family:Avenir,Arial,sans-serif;background-color:#f4f5f8">
@@ -722,6 +736,19 @@ export function renderPaymentFailedEmailHtml(data: PaymentFailedEmailData): stri
                       </table>
                     </td>
                   </tr>
+                  ${invoiceUrl ? `<tr>
+                    <td align="center" style="padding-top:12px">
+                      <table cellspacing="0" cellpadding="0" border="0" align="center">
+                        <tr>
+                          <td align="center" style="padding:11px 20px;background-color:#ffffff;border:1px solid ${BRAND_NAVY};border-radius:4px">
+                            <a href="${invoiceUrl}" style="color:${BRAND_NAVY};text-decoration:none;font-size:16px;line-height:24px;font-weight:600;font-family:Avenir,Arial,sans-serif" target="_blank">
+                              View invoice
+                            </a>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>` : ''}
                 </table>
               </td>
             </tr>

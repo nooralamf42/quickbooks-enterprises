@@ -216,6 +216,21 @@
                       </table>
                     </td>
                   </tr>
+                  {{#if invoice_url}}
+                  <tr>
+                    <td align="center" style="padding-top:12px">
+                      <table cellspacing="0" cellpadding="0" border="0" align="center">
+                        <tr>
+                          <td align="center" style="padding:11px 20px;background-color:#ffffff;border:1px solid #00254a;border-radius:4px">
+                            <a href="{{invoice_url}}" style="color:#00254a;text-decoration:none;font-size:16px;line-height:24px;font-weight:600;font-family:Avenir,Arial,sans-serif" target="_blank">
+                              View invoice
+                            </a>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                  {{/if}}
                 </table>
               </td>
             </tr>

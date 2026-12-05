@@ -4,6 +4,7 @@
  *  the exact variable set each template expects from the same structured data the HTML
  *  renderers in emailTemplates.ts already take, so callers don't duplicate field mapping. */
 
+import { buildInvoiceUrl } from '@/app/lib/invoiceLink';
 import type {
   PaymentReceiptEmailData,
   PaymentFailedEmailData,
@@ -52,6 +53,8 @@ export function msg91ReceiptPayload(data: PaymentReceiptEmailData): Msg91Templat
       contract_term: data.contractYears ? `${data.contractYears} Year${data.contractYears === 1 ? '' : 's'}` : undefined,
       license_number: data.licenseNumber,
       product_number: data.productNumber,
+      // The "View receipt" button's PDF download link; the template falls back to mailto when absent.
+      receipt_url: buildInvoiceUrl({ ...data, kind: 'receipt' }) ?? undefined,
     },
   };
 }
@@ -72,6 +75,17 @@ export function msg91ReminderPayload(data: PaymentFailedEmailData): Msg91Templat
       plan: data.planDetails,
       num_users: data.numUsers ? String(data.numUsers) : undefined,
       contract_term: data.contractYears ? `${data.contractYears} Year${data.contractYears === 1 ? '' : 's'}` : undefined,
+      // The secondary "View invoice" button's PDF download link. Absent when signing isn't
+      // configured, and the template then drops the whole button rather than show a dead one.
+      invoice_url: buildInvoiceUrl({
+        kind: 'invoice',
+        customerName: data.customerName, companyName: data.companyName, toEmail: data.toEmail,
+        orderId: data.orderId, paidAt: new Date(), amountUSD: data.amountDueUSD,
+        paymentMethodLabel: data.paymentMethodLabel,
+        planDetails: data.planDetails, billingCycle: data.billingCycle,
+        numUsers: data.numUsers, contractYears: data.contractYears,
+        dueDate: data.dueDate, cancellationDate: data.cancellationDate,
+      }) ?? undefined,
     },
   };
 }
