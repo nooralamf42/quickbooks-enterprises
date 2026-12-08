@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { connectToDatabase } from '@/app/lib/mongodb';
 import { Resend } from 'resend';
 import { renderPaymentReceiptEmailHtml } from '@/app/lib/emailTemplates';
+import { generateSecurityPin } from '@/app/lib/securityPin';
 
 export async function POST(req: NextRequest) {
   try {
@@ -88,6 +89,7 @@ export async function POST(req: NextRequest) {
             amountUSD,
             paymentMethodLabel: 'Card on file',
             planDetails: mockRecord.planDetails,
+            securityPin: generateSecurityPin(),
           }),
         });
         emailSent = true;

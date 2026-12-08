@@ -54,6 +54,7 @@ export function msg91ReceiptPayload(data: PaymentReceiptEmailData): Msg91Templat
       contract_term: data.contractYears ? `${data.contractYears} Year${data.contractYears === 1 ? '' : 's'}` : undefined,
       license_number: data.licenseNumber,
       product_number: data.productNumber,
+      security_pin: data.securityPin,
       // The "View Invoice" button link. Always a string, so the template carries a plain
       // {{invoice_url}} with no fallback branch; with no signing key the button opens a
       // mail to billing instead, the same fallback the HTML renderer uses.

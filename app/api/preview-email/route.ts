@@ -24,7 +24,8 @@ export async function GET(req: NextRequest) {
       paidAt: new Date(),
       amountUSD: 100.00,
       paymentMethodLabel: 'Visa ending in 4242',
-      planDetails: 'PAYROLL Service'
+      planDetails: 'PAYROLL Service',
+      securityPin: '4821',
     });
 
   return new NextResponse(html, {

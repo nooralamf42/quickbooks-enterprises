@@ -5,6 +5,7 @@ import { sendEmail } from '@/app/lib/emailSender';
 import { renderPaymentFailedEmailHtml, renderPaymentReceiptEmailHtml, getReminderEmailBranding } from '@/app/lib/emailTemplates';
 import { msg91ReceiptPayload, msg91ReminderPayload } from '@/app/lib/msg91';
 import { logEmailSent } from '@/app/lib/emailLog';
+import { generateSecurityPin } from '@/app/lib/securityPin';
 
 export const maxDuration = 300;
 
@@ -152,6 +153,9 @@ export async function POST(req: NextRequest) {
           planDetails: row.product,
           licenseNumber: row.licenseNumber || undefined,
           dueDate,
+          // Nobody types a pin for a bulk row, so each receipt gets its own generated one.
+          // Not stored anywhere: a bulk row is a spreadsheet line, not an order record.
+          securityPin: generateSecurityPin(),
         };
         const reminderData = {
           customerName, toEmail, companyName: row.companyName, orderId,

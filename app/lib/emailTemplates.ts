@@ -252,12 +252,15 @@ export interface PaymentReceiptEmailData {
   /** When this subscription will next be charged. Row is hidden when omitted — a one-time
    *  purchase has no due date. */
   dueDate?: Date;
+  /** Last row of the receipt's details block. Up to 4 digits, held as a string so a leading
+   *  zero survives. Display only — nothing in the app verifies it. Row is hidden when omitted. */
+  securityPin?: string;
 }
 
 export function renderPaymentReceiptEmailHtml(data: PaymentReceiptEmailData): string {
   const {
     customerName, companyName, orderId, paidAt, amountUSD, paymentMethodLabel, planDetails,
-    licenseNumber, productNumber, numUsers, contractYears, dueDate,
+    licenseNumber, productNumber, numUsers, contractYears, dueDate, securityPin,
   } = data;
 
   const name = escapeHtml(customerName || 'there');
@@ -312,6 +315,7 @@ export function renderPaymentReceiptEmailHtml(data: PaymentReceiptEmailData): st
                         ${contractYears ? detailRow('Contract term:', `${contractYears} Year${contractYears === 1 ? '' : 's'}`) : ''}
                         ${licenseNumber ? detailRow('License number:', escapeHtml(licenseNumber)) : ''}
                         ${productNumber ? detailRow('Product number:', escapeHtml(productNumber)) : ''}
+                        ${securityPin ? detailRow('Security pin:', escapeHtml(securityPin)) : ''}
                       </table>
 
                       <table role="presentation" width="100%" align="center" border="0" cellpadding="0" cellspacing="0" style="width:100%;max-width:500px">
